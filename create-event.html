@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Event - Spotlight</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    .btn-success {
+      background: #25D366;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    .btn-success:hover {
+      background: #1ebd5a;
+    }
+    #whatsappSection {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="dashboard-page">
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-star"></i>
+        <span>Spotlight</span>
+      </div>
+      <ul class="sidebar-menu" id="sidebarMenu">
+        <li>
+          <a href="dashboard.html">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+         <li>
+         <a href="events.html">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Event Listing</span>
+      </a>
+    </li>
+          <li>
+      <a href="my-events.html">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Event Listing</span>
+      </a>
+    </li>
+        <li class="active">
+          <a href="create-event.html">
+            <i class="fas fa-plus-circle"></i>
+            <span>Create Event</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="dashboard-header">
+        <h1>Create Event</h1>
+      </header>
+
+      <div class="dashboard-content">
+        <form id="createEventForm" class="glass-card">
+          <div class="form-group">
+            <label>Event Title</label>
+            <input type="text" name="title" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+              <option value="culture">Culture</option>
+              <option value="technology">Technology</option>
+              <option value="sports">Sports</option>
+              <option value="academics">Academics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" name="time" required />
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" name="location" required />
+          </div>
+          <div class="form-group">
+            <label>Organizer</label>
+            <input type="text" name="organizer" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Rules</label>
+            <textarea name="rules" required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Max Participants</label>
+            <input type="number" name="maxParticipants" required />
+          </div>
+          <div class="form-group">
+            <label>Upload Banner</label>
+            <input type="file" name="image" accept="image/*" />
+          </div>
+          <button type="submit" class="btn-primary">Create Event</button>
+        </form>
+
+        <!-- WhatsApp Section (Hidden by default) -->
+        <div id="whatsappSection">
+          <button class="btn-success" id="sendWhatsappBtn">
+            <i class="fab fa-whatsapp"></i> Share on WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastCreatedEvent = null;
+
+    document.getElementById("createEventForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const form = e.target;
+
+      lastCreatedEvent = {
+        id: Date.now(),
+        title: form.title.value,
+        category: form.category.value,
+        date: form.date.value,
+        time: form.time.value,
+        location: form.location.value,
+        organizer: form.organizer.value,
+        description: form.description.value,
+        rules: form.rules.value,
+        image: form.image.files[0] ? form.image.files[0].name : "default.png",
+        maxParticipants: parseInt(form.maxParticipants.value),
+        currentParticipants: 0,
+      };
+
+      // Save event to localStorage
+      const events = JSON.parse(localStorage.getItem("events") || "[]");
+      events.push(lastCreatedEvent);
+      localStorage.setItem("events", JSON.stringify(events));
+
+      alert("Event created successfully!");
+      form.reset();
+
+      // Show WhatsApp share section
+      document.getElementById("whatsappSection").style.display = "block";
+    });
+
+    document.getElementById("sendWhatsappBtn").addEventListener("click", function() {
+      if (!lastCreatedEvent) return;
+
+      const msg = `🎉 New Event on Spotlight 🎉\n\n*${lastCreatedEvent.title}*\n📅 ${lastCreatedEvent.date} at ${lastCreatedEvent.time}\n📍 ${lastCreatedEvent.location}\n\n${lastCreatedEvent.description}\n\nRegister now 👉 spotlightpresents.com/event/${lastCreatedEvent.id}`;
+      const whatsappLink = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(whatsappLink, "_blank");
+    });
+  </script>
+</body>
+</html>

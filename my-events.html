@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Events - Spotlight</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .event-card img {
+         width: 100%;
+            height: 200px;   /* ya jo height chahiye */
+  object-fit: cover;  /* image crop ho ke fit ho jaayegi */
+  border-radius: 8px; /* thoda rounded look ke liye */
+  display: blocz;
+}
+
+
+        </style>
+
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-spotlight"></i>
+                <span>Spotlight</span>
+            </div>
+            
+            <ul class="sidebar-menu" id="sidebarMenu">
+                <li>
+                    <a href="dashboard.html">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="events.html">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Event Listing</span>
+                    </a>
+                </li>
+                <li class="active">
+                    <a href="my-events.html">
+                        <i class="fas fa-bookmark"></i>
+                        <span>My Events</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>My Events</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <span id="userName">Welcome, User!</span>
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="dropdown">
+                            <button class="dropdown-btn">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-content">
+                                <a href="profile.html">Profile</a>
+                                <a href="notifications.html">Notifications</a>
+                                <a href="#" onclick="logout()">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- My Events Content -->
+            <div class="dashboard-content">
+                <!-- Registered Events -->
+                <div class="events-section">
+                    <h3>Registered Events</h3>
+                    <div class="events-grid" id="registeredEventsGrid">
+                        <!-- Dynamic registered events -->
+                    </div>
+                </div>
+                
+                <!-- Past Events -->
+                <div class="events-section">
+                    <h3>Past Events</h3>
+                    <div class="events-grid" id="pastEventsGrid">
+                        <!-- Dynamic past events -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<script src="main.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    checkAuth();
+    initializeRealData();
+    loadMyEvents();
+});
+
+// ✅ Initialize all events including past events
+function initializeRealData() {
+    if (!localStorage.getItem("events")) {
+        const realEvents = [
+            // Upcoming events
+            {
+                id: 1,
+                title: "Diwali",
+                category: "culture",
+                date: "2025-11-01",
+                time: "06:00 PM",
+                location: "Main Auditorium",
+                organizer: "Cultural Committee",
+                description:
+                  "Celebrate the festival of lights with traditional performances, rangoli competition, and delicious sweets.",
+                image: "assets/images/diwali.png",   // ✅ fixed
+                rules:
+                  "Open to all students and faculty. Traditional attire encouraged.",
+                maxParticipants: 800,
+                currentParticipants: 456,
+            },
+            {
+                id: 2,
+                title: "Hackathon",
+                category: "technology",
+                date: "2025-12-15",
+                time: "09:00 AM",
+                location: "Tech Hub",
+                organizer: "Tech Club",
+                description:
+                  "48-hour coding marathon to build innovative solutions for real-world problems.",
+                image: "assets/images/hackathon.png",  // ✅ fixed
+                rules: "Teams of 2-4 members. Bring your own laptops.",
+                maxParticipants: 200,
+                currentParticipants: 156,
+            },
+
+            // Past events
+            {
+                id: 101,
+                title: "Navratri Festival",
+                category: "culture",
+                date: "2024-10-05",
+                time: "05:00 PM",
+                location: "Main Grounds",
+                organizer: "Cultural Committee",
+                description:
+                  "Traditional Navratri dances and competitions. Enjoy the festive spirit with friends!",
+                image: "assets/images/navratri.png",  // ✅ fixed
+                rules: "Open to all. Dress code: Traditional.",
+                maxParticipants: 500,
+                currentParticipants: 450,
+            },
+            {
+                id: 102,
+                title: "Orientation 2024",
+                category: "education",
+                date: "2024-08-20",
+                time: "10:00 AM",
+                location: "Auditorium Hall",
+                organizer: "Student Affairs",
+                description:
+                  "Welcome ceremony for new students with ice-breaking activities and campus tour.",
+                image: "assets/images/orientation.png",  // ✅ fixed
+                rules: "Mandatory for all first-year students.",
+                maxParticipants: 1000,
+                currentParticipants: 980,
+            },
+            {
+                id: 103,
+                title: "Volleyball Tournament",
+                category: "sports",
+                date: "2024-09-15",
+                time: "03:00 PM",
+                location: "Sports Complex",
+                organizer: "Sports Club",
+                description:
+                  "Inter-college volleyball competition with exciting prizes for winners.",
+                image: "assets/images/volleyball.png",  // ✅ fixed
+                rules: "Teams of 6 players. Registration required.",
+                maxParticipants: 120,
+                currentParticipants: 110,
+            }
+        ];
+
+        localStorage.setItem("events", JSON.stringify(realEvents));
+    }
+
+    if (!localStorage.getItem("users")) {
+        localStorage.setItem("users", JSON.stringify([]));
+    }
+
+    // Example: assign registered events to current user
+    if (typeof currentUser !== "undefined") {
+        const registered = [1, 2, 101, 102];
+        localStorage.setItem(`registeredEvents_${currentUser.id}`, JSON.stringify(registered));
+    }
+}
+
+// ✅ Load my events and separate upcoming vs past
+function loadMyEvents() {
+    const registeredEvents = JSON.parse(localStorage.getItem(`registeredEvents_${currentUser.id}`) || '[]');
+    const allEvents = JSON.parse(localStorage.getItem('events') || '[]');
+    
+    const myEvents = allEvents.filter(event => registeredEvents.includes(event.id));
+    const currentDate = new Date();
+    
+    const upcomingEvents = myEvents.filter(event => new Date(event.date) >= currentDate);
+    const pastEvents = myEvents.filter(event => new Date(event.date) < currentDate);
+    
+    displayMyEvents('registeredEventsGrid', upcomingEvents);
+    displayMyEvents('pastEventsGrid', pastEvents);
+}
+
+// ✅ Display events in the grid with full details
+function displayMyEvents(containerId, events) {
+    const container = document.getElementById(containerId);
+    
+    if (events.length === 0) {
+        container.innerHTML = '<p class="text-center">No events found.</p>';
+        return;
+    }
+    
+    container.innerHTML = events.map(event => createEventCard(event)).join('');
+}
+
+// ✅ Event card with banner, title, date, time, location, organizer, description
+function createEventCard(event) {
+    return `
+        <div class="event-card">
+            <div class="event-banner">
+                <img src="${event.image}" alt="${event.title}" />
+            </div>
+            <div class="event-info">
+                <h3>${event.title}</h3>
+                <p><i class="fas fa-calendar-alt"></i> ${event.date} at ${event.time}</p>
+                <p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>
+                <p><i class="fas fa-user"></i> Organized by: ${event.organizer}</p>
+                <p>${event.description}</p>
+            </div>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>
+
